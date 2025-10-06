@@ -1,6 +1,6 @@
 ﻿using LMS.Models.Entities;
 
-namespace LMS.Interfaces
+namespace LMS.Repositories
 {
     public interface IUserRepository
     {

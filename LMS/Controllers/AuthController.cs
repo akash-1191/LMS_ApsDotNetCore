@@ -1,7 +1,7 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using LMS.Interfaces;
 using LMS.Models.DTO;
+using LMS.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -30,11 +30,26 @@ namespace LMS.Controllers
 
         //update profile 
 
+        //[HttpPut("update-profile/{userId}")]
+        //public async Task<IActionResult> UpdateProfile(int userId, [FromForm] UpdateProfileDto dto)
+        //{
+        //    await _userService.UpdateProfileAsync(userId, dto);
+        //    return Ok("Profile updated successfully!");
+        //}
+        //update profile 
         [HttpPut("update-profile/{userId}")]
         public async Task<IActionResult> UpdateProfile(int userId, [FromForm] UpdateProfileDto dto)
         {
-            await _userService.UpdateProfileAsync(userId, dto);
-            return Ok("Profile updated successfully!");
+            await _userService.UpdateProfileInfoAsync(userId, dto);
+            return Ok("Profile info updated successfully!");
+        }
+
+        //  Update only profile picture
+        [HttpPut("update-profile-pic/{userId}")]
+        public async Task<IActionResult> UpdateProfilePic(int userId, [FromForm] UpdateProfilePicDto dto)
+        {
+            await _userService.UpdateProfilePicAsync(userId, dto);
+            return Ok("Profile picture updated successfully!");
         }
 
 
@@ -45,7 +60,7 @@ namespace LMS.Controllers
             try
             {
                 var token = await _userService.LoginAsync(dto);
-               
+
                 return Ok(new { Token = token });
             }
             catch (Exception ex)
@@ -63,7 +78,7 @@ namespace LMS.Controllers
         {
             try
             {
-                var email = User.FindFirstValue(ClaimTypes.Email); 
+                var email = User.FindFirstValue(ClaimTypes.Email);
 
                 if (string.IsNullOrEmpty(email))
                     return Unauthorized("Invalid token.");

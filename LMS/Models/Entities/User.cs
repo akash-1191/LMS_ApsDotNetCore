@@ -34,6 +34,8 @@ namespace LMS.Models.Entities
 
         public bool IsActive { get; set; } = true;
 
+        public string ApprovalStatus { get; set; } = "Pending";  // "Pending", "Approved", "Rejected"
+        public string? RejectionReason { get; set; }
         public bool IsProfileComplete { get; set; } = false;
 
         public DateTime CreatedDate { get; set; } = DateTime.Now;

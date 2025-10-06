@@ -1,5 +1,4 @@
 ﻿using LMS.Data;
-using LMS.Interfaces;
 using LMS.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,7 +30,7 @@ namespace LMS.Repositories
         //update ka code
         public async Task<User> UpdateUserAsync(User user)
         {
-            _context.Users.Update(user);
+            
             await _context.SaveChangesAsync();
             return user;
         }

@@ -2,9 +2,9 @@
 using System.Security.Cryptography;
 using System.Text;
 using LMS.Helpers;
-using LMS.Interfaces;
 using LMS.Models.DTO;
 using LMS.Models.Entities;
+using LMS.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -38,6 +38,9 @@ namespace LMS.Services
             var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(dto.Password));
             var hashedPassword = BitConverter.ToString(hashedBytes).Replace("-", "").ToLower();
 
+
+            string approvalStatus = dto.RoleId == RoleConstants.Instructor ? "Pending" : "Approved";
+
             var newUser = new User
             {
                 FullName = dto.FullName,
@@ -46,7 +49,10 @@ namespace LMS.Services
                 RoleId = dto.RoleId,
                 IsActive = true,
                 IsProfileComplete = false,
-                CreatedDate = DateTime.Now
+                CreatedDate = DateTime.Now,
+                ApprovalStatus = approvalStatus,
+                RejectionReason = null,
+
             };
 
             await _userRepo.AddUserAsync(newUser);
@@ -55,52 +61,68 @@ namespace LMS.Services
 
 
 
-        //update profile 
-        public async Task UpdateProfileAsync(int userId, [FromForm] UpdateProfileDto dto)
+        //update profile
+        public async Task UpdateProfileInfoAsync(int userId, UpdateProfileDto dto)
         {
             var user = await _userRepo.GetUserByIdAsync(userId);
             if (user == null) throw new Exception("User not found");
 
-
-            if (dto.ProfilePicFile != null)
-            {
-                var uploadsFolder = Path.Combine(
-            _env?.WebRootPath ?? throw new Exception("WebRootPath is null"), "public");
-
-
-                if (!Directory.Exists(uploadsFolder))
-                    Directory.CreateDirectory(uploadsFolder);
-
-                if (!string.IsNullOrEmpty(user.ProfilePic))
-                {
-                    var oldFile = Path.Combine(_env.WebRootPath, user.ProfilePic.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-                    if (File.Exists(oldFile))
-                        File.Delete(oldFile);
-                }
-
-                var fileName = Guid.NewGuid() + Path.GetExtension(dto.ProfilePicFile.FileName);
-                var filePath = Path.Combine(uploadsFolder, fileName);
-                using var stream = new FileStream(filePath, FileMode.Create);
-                await dto.ProfilePicFile.CopyToAsync(stream);
-
-                user.ProfilePic = "/public/" + fileName;
-            }
-
+            user.FullName = dto.FullName ?? user.FullName;
             user.PhoneNumber = dto.PhoneNumber ?? user.PhoneNumber;
             user.age = dto.age ?? user.age;
             user.Gender = dto.Gender ?? user.Gender;
             user.Address = dto.Address ?? user.Address;
 
-
-            user.IsProfileComplete = user.PhoneNumber > 0
-                            && user.age.HasValue
-                            && !string.IsNullOrEmpty(user.Gender)
-                            && !string.IsNullOrEmpty(user.Address);
+            user.IsProfileComplete = CheckProfileComplete(user);
 
             await _userRepo.UpdateUserAsync(user);
         }
 
+        //Only pic update
+        public async Task UpdateProfilePicAsync(int userId, UpdateProfilePicDto dto)
+        {
+            var user = await _userRepo.GetUserByIdAsync(userId);
+            if (user == null) throw new Exception("User not found");
+            if (dto.ProfilePicFile == null) throw new Exception("Profile picture is required");
 
+            var uploadsFolder = Path.Combine(
+                _env?.WebRootPath ?? throw new Exception("WebRootPath is null"), "public");
+
+            if (!Directory.Exists(uploadsFolder))
+                Directory.CreateDirectory(uploadsFolder);
+
+            // delete old pic if exist
+            if (!string.IsNullOrEmpty(user.ProfilePic))
+            {
+                var oldFile = Path.Combine(_env.WebRootPath, user.ProfilePic.TrimStart('/')
+                    .Replace('/', Path.DirectorySeparatorChar));
+
+                if (File.Exists(oldFile))
+                    File.Delete(oldFile);
+            }
+
+            // upload new file
+            var fileName = Guid.NewGuid() + Path.GetExtension(dto.ProfilePicFile.FileName);
+            var filePath = Path.Combine(uploadsFolder, fileName);
+            using var stream = new FileStream(filePath, FileMode.Create);
+            await dto.ProfilePicFile.CopyToAsync(stream);
+
+            user.ProfilePic = "/public/" + fileName;
+            user.IsProfileComplete = CheckProfileComplete(user);
+
+            await _userRepo.UpdateUserAsync(user);
+        }
+
+        private bool CheckProfileComplete(User user)
+        {
+            return user.PhoneNumber != null
+                && user.age.HasValue
+                && !string.IsNullOrEmpty(user.Gender)
+                && !string.IsNullOrEmpty(user.Address)
+                && !string.IsNullOrEmpty(user.ProfilePic);
+        }
+
+        
         //login services
         public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
         {
@@ -159,7 +181,9 @@ namespace LMS.Services
                 Address = user.Address,
                 Age = user.age,
                 Gender = user.Gender,
-                IsProfileComplete = user.IsProfileComplete
+                IsProfileComplete = user.IsProfileComplete,
+                ApprovalStatus = user.ApprovalStatus,
+                RejectionReason = user.RejectionReason
             };
         }
     }

@@ -1,18 +1,19 @@
-﻿    using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
-    namespace LMS.Models.Entities
+namespace LMS.Models.Entities
+{
+    public class Role
     {
-        public class Role
-        {
-            [Key]
-              public int RoleId { get; set; }
+        [Key]
+        public int RoleId { get; set; }
 
-                [Required, StringLength(50)]
-                public string RoleName { get; set; }
+        [Required, StringLength(50)]
+        public string RoleName { get; set; }
 
-              
-                public ICollection<User> Users { get; set; }
-        
+        [JsonIgnore]
+        public ICollection<User> Users { get; set; }
 
-        }
+
     }
+}

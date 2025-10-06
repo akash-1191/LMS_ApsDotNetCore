@@ -1,14 +1,15 @@
 ﻿using LMS.Models.DTO;
 
-namespace LMS.Interfaces
+namespace LMS.Services
 {
         public interface IUserService
         {
         Task<string> RegisterAsync(RegisterDto dto);
-        Task UpdateProfileAsync(int userId, UpdateProfileDto dto);
-
         Task<AuthResponseDto> LoginAsync(LoginDto dto);
         Task<UserProfileDto> GetUserProfileAsync(string email);
+
+        Task UpdateProfileInfoAsync(int userId, UpdateProfileDto dto);
+        Task UpdateProfilePicAsync(int userId, UpdateProfilePicDto dto);
     }
 
 }

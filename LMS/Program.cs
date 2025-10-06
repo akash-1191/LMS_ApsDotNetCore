@@ -1,6 +1,5 @@
 using LMS.Data;
 using LMS.Helpers;
-using LMS.Interfaces;
 using LMS.Repositories;
 using LMS.Services;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +22,8 @@ builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSet
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<JwtTokenGenerator>();
-
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 
 builder.Services.AddControllers();
