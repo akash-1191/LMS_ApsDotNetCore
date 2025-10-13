@@ -48,5 +48,7 @@ namespace LMS.Models.Entities
         // Navigation
         public ICollection<Enrollment> Enrollments { get; set; }
         public ICollection<Course> Courses { get; set; } // If instructor
+        public  ICollection<UserUnitProgress> UserUnitProgresses { get; set; }
+        public  ICollection<QuizAttempt> QuizAttempts { get; set; }
     }
 }

@@ -10,13 +10,15 @@ namespace LMS.Models.Entities
         [Required, StringLength(200)]
         public string Title { get; set; }
 
-        public int Duration { get; set; } 
+        public int Duration { get; set; }
 
-       
-        public int UnitId { get; set; }
-        public Unit Unit { get; set; }
+
+
+        public int CourseId { get; set; }
+        public Course Course { get; set; }
 
         // Navigation
         public ICollection<Question> Questions { get; set; }
+        public  ICollection<QuizAttempt> QuizAttempts { get; set; }
     }
 }

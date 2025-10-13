@@ -60,6 +60,10 @@ namespace LMS.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CourseId"));
 
+                    b.Property<string>("ApprovalStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -69,6 +73,9 @@ namespace LMS.Migrations
 
                     b.Property<int>("InstructorId")
                         .HasColumnType("int");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ThumbnailUrl")
                         .IsRequired()
@@ -154,6 +161,9 @@ namespace LMS.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuizId"));
 
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Duration")
                         .HasColumnType("int");
 
@@ -162,14 +172,54 @@ namespace LMS.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int>("UnitId")
-                        .HasColumnType("int");
-
                     b.HasKey("QuizId");
 
-                    b.HasIndex("UnitId");
+                    b.HasIndex("CourseId");
 
                     b.ToTable("Quizzes");
+                });
+
+            modelBuilder.Entity("LMS.Models.Entities.QuizAttempt", b =>
+                {
+                    b.Property<int>("AttemptId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AttemptId"));
+
+                    b.Property<DateTime>("AttemptDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsAttempted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPassed")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalMarks")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AttemptId");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("QuizId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("quizAttempts");
                 });
 
             modelBuilder.Entity("LMS.Models.Entities.Result", b =>
@@ -365,6 +415,41 @@ namespace LMS.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("LMS.Models.Entities.UserUnitProgress", b =>
+                {
+                    b.Property<int>("ProgressId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProgressId"));
+
+                    b.Property<DateTime>("CompletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProgressId");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("UnitId");
+
+                    b.HasIndex("UserId", "CourseId", "UnitId")
+                        .IsUnique();
+
+                    b.ToTable("UserUnitProgress");
+                });
+
             modelBuilder.Entity("LMS.Models.Entities.Certificate", b =>
                 {
                     b.HasOne("LMS.Models.Entities.Course", "Course")
@@ -427,13 +512,40 @@ namespace LMS.Migrations
 
             modelBuilder.Entity("LMS.Models.Entities.Quiz", b =>
                 {
-                    b.HasOne("LMS.Models.Entities.Unit", "Unit")
+                    b.HasOne("LMS.Models.Entities.Course", "Course")
                         .WithMany("Quizzes")
-                        .HasForeignKey("UnitId")
+                        .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Unit");
+                    b.Navigation("Course");
+                });
+
+            modelBuilder.Entity("LMS.Models.Entities.QuizAttempt", b =>
+                {
+                    b.HasOne("LMS.Models.Entities.Course", "Course")
+                        .WithMany("QuizAttempts")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LMS.Models.Entities.Quiz", "Quiz")
+                        .WithMany("QuizAttempts")
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LMS.Models.Entities.User", "User")
+                        .WithMany("QuizAttempts")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Quiz");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("LMS.Models.Entities.Result", b =>
@@ -488,16 +600,51 @@ namespace LMS.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("LMS.Models.Entities.UserUnitProgress", b =>
+                {
+                    b.HasOne("LMS.Models.Entities.Course", "Course")
+                        .WithMany("UserUnitProgresses")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LMS.Models.Entities.Unit", "Unit")
+                        .WithMany("UserUnitProgresses")
+                        .HasForeignKey("UnitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LMS.Models.Entities.User", "User")
+                        .WithMany("UserUnitProgresses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Unit");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("LMS.Models.Entities.Course", b =>
                 {
                     b.Navigation("Enrollments");
 
+                    b.Navigation("QuizAttempts");
+
+                    b.Navigation("Quizzes");
+
                     b.Navigation("Units");
+
+                    b.Navigation("UserUnitProgresses");
                 });
 
             modelBuilder.Entity("LMS.Models.Entities.Quiz", b =>
                 {
                     b.Navigation("Questions");
+
+                    b.Navigation("QuizAttempts");
                 });
 
             modelBuilder.Entity("LMS.Models.Entities.Role", b =>
@@ -509,7 +656,7 @@ namespace LMS.Migrations
                 {
                     b.Navigation("Contents");
 
-                    b.Navigation("Quizzes");
+                    b.Navigation("UserUnitProgresses");
                 });
 
             modelBuilder.Entity("LMS.Models.Entities.User", b =>
@@ -517,6 +664,10 @@ namespace LMS.Migrations
                     b.Navigation("Courses");
 
                     b.Navigation("Enrollments");
+
+                    b.Navigation("QuizAttempts");
+
+                    b.Navigation("UserUnitProgresses");
                 });
 #pragma warning restore 612, 618
         }

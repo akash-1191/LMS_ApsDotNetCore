@@ -23,6 +23,10 @@ namespace LMS.Data
         public DbSet<Result> Results { get; set; }
         public DbSet<Certificate> Certificates { get; set; }
 
+        public DbSet<UserUnitProgress> UserUnitProgress { get; set; }
+        public DbSet<QuizAttempt>quizAttempts { get; set; }
+
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Role
@@ -32,7 +36,7 @@ namespace LMS.Data
 
             modelBuilder.Entity<Role>().HasData(
                 new Role { RoleId = 1, RoleName = "Admin" },
-                new Role { RoleId = 2, RoleName = "Instructor"},
+                new Role { RoleId = 2, RoleName = "Instructor" },
                 new Role { RoleId = 3, RoleName = "Learner" }
                 );
 
@@ -58,47 +62,56 @@ namespace LMS.Data
             modelBuilder.Entity<Unit>()
                 .HasOne(u => u.Course)
                 .WithMany(c => c.Units)
-                .HasForeignKey(u => u.CourseId);
+                .HasForeignKey(u => u.CourseId)
+                 .OnDelete(DeleteBehavior.Cascade);
 
             // Unit Content   (One-to-Many: One Unit has many UnitContents)
             modelBuilder.Entity<UnitContent>()
                 .HasOne(c => c.Unit)
                 .WithMany(u => u.Contents)
-                .HasForeignKey(c => c.UnitId);
+                .HasForeignKey(c => c.UnitId)
+                 .OnDelete(DeleteBehavior.Cascade);
 
             // Enrollment    (One-to-Many: One User can have many Enrollments)
             modelBuilder.Entity<Enrollment>()
                 .HasOne(e => e.User)
                 .WithMany(u => u.Enrollments)
-                .HasForeignKey(e => e.UserId);
+                .HasForeignKey(e => e.UserId)
+                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Enrollment>()
                 .HasOne(e => e.Course)
                 .WithMany(c => c.Enrollments)
-                .HasForeignKey(e => e.CourseId);
+                .HasForeignKey(e => e.CourseId)
+                 .OnDelete(DeleteBehavior.Cascade);
 
             // Quiz One-to-Many: One Course can have many Enrollments
             modelBuilder.Entity<Quiz>()
-                .HasOne(q => q.Unit)
-                .WithMany(u => u.Quizzes)
-                .HasForeignKey(q => q.UnitId);
+                 .HasOne(q => q.Course)
+                 .WithMany(c => c.Quizzes)
+                 .HasForeignKey(q => q.CourseId)
+                 .OnDelete(DeleteBehavior.Cascade)
+                  .OnDelete(DeleteBehavior.Cascade);
 
             // Question   (One-to-Many: One Quiz has many Questions)
             modelBuilder.Entity<Question>()
                 .HasOne(q => q.Quiz)
                 .WithMany(z => z.Questions)
-                .HasForeignKey(q => q.QuizId);
+                .HasForeignKey(q => q.QuizId)
+                 .OnDelete(DeleteBehavior.Cascade);
 
             // Result
             modelBuilder.Entity<Result>()
                 .HasOne(r => r.User)
                 .WithMany()
-                .HasForeignKey(r => r.UserId);
+                .HasForeignKey(r => r.UserId)
+                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Result>()
                 .HasOne(r => r.Quiz)
                 .WithMany()
-                .HasForeignKey(r => r.QuizId);
+                .HasForeignKey(r => r.QuizId)
+                 .OnDelete(DeleteBehavior.Cascade);
 
             // Certificate
             modelBuilder.Entity<Certificate>()
@@ -110,6 +123,62 @@ namespace LMS.Data
                 .HasOne(c => c.Course)
                 .WithMany()
                 .HasForeignKey(c => c.CourseId);
+
+
+
+            // UserUnitProgress
+            modelBuilder.Entity<UserUnitProgress>(entity =>
+            {
+                entity.HasKey(e => e.ProgressId);
+
+                // One User -> Many UserUnitProgress
+                entity.HasOne(e => e.User)
+                      .WithMany(u => u.UserUnitProgresses)
+                      .HasForeignKey(e => e.UserId)
+                      .OnDelete(DeleteBehavior.Restrict); // <-- CASCADE hata do
+
+                // One Course -> Many UserUnitProgress
+                entity.HasOne(e => e.Course)
+                      .WithMany(c => c.UserUnitProgresses)
+                      .HasForeignKey(e => e.CourseId)
+                      .OnDelete(DeleteBehavior.Restrict); // <-- CASCADE hata do
+
+                // One Unit -> Many UserUnitProgress
+                entity.HasOne(e => e.Unit)
+                      .WithMany(u => u.UserUnitProgresses)
+                      .HasForeignKey(e => e.UnitId)
+                      .OnDelete(DeleteBehavior.Restrict); // <-- CASCADE hata do
+
+                entity.HasIndex(e => new { e.UserId, e.CourseId, e.UnitId }).IsUnique();
+
+            });
+
+            modelBuilder.Entity<QuizAttempt>(entity =>
+            {
+                entity.HasKey(e => e.AttemptId);
+
+                // 🔗 One User → Many Attempts
+                entity.HasOne(e => e.User)
+                      .WithMany(u => u.QuizAttempts)
+                      .HasForeignKey(e => e.UserId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                // 🔗 One Course → Many Attempts
+                entity.HasOne(e => e.Course)
+                      .WithMany(c => c.QuizAttempts)
+                      .HasForeignKey(e => e.CourseId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                // 🔗 One Quiz → Many Attempts
+                entity.HasOne(e => e.Quiz)
+                      .WithMany(q => q.QuizAttempts)
+                      .HasForeignKey(e => e.QuizId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+               
+            });
+
+
         }
     }
 }

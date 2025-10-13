@@ -18,6 +18,8 @@ namespace LMS.Models.Entities
 
         // Navigation
         public ICollection<UnitContent> Contents { get; set; }
-        public ICollection<Quiz> Quizzes { get; set; }
+        //public ICollection<Quiz> Quizzes { get; set; }
+        public  ICollection<UserUnitProgress> UserUnitProgresses { get; set; }
+
     }
 }

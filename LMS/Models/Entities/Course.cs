@@ -18,11 +18,16 @@ namespace LMS.Models.Entities
 
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 
+        public string ApprovalStatus { get; set; } = "Pending"; //"Pending", "Approved", "Rejected"
 
+        public string? RejectionReason { get; set; }
         public int InstructorId { get; set; }
         public User Instructor { get; set; }
 
         public ICollection<Unit> Units { get; set; }
         public ICollection<Enrollment> Enrollments { get; set; }
+        public ICollection<Quiz> Quizzes { get; set; }
+        public  ICollection<UserUnitProgress> UserUnitProgresses { get; set; }
+        public  ICollection<QuizAttempt> QuizAttempts { get; set; }
     }
 }

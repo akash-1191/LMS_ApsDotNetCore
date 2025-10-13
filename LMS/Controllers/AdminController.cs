@@ -1,4 +1,5 @@
-﻿using LMS.Services;
+﻿using LMS.Models.DTO;
+using LMS.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -32,17 +33,26 @@ namespace LMS.Controllers
             var result = await _adminService.ApproveInstructorAsync(id);
             if (!result) return NotFound("Instructor not found");
 
-            return Ok("Instructor approved successfully");
+            return Ok(new { message = "Instructor approved successfully" });
         }
 
         // Reject instructor with reason
         [HttpPut("reject-instructor/{id}")]
-        public async Task<IActionResult> RejectInstructor(int id, [FromBody] string reason)
+        public async Task<IActionResult> RejectInstructor(int id, [FromBody] RejectInstructorDto dto)
         {
-            var result = await _adminService.RejectInstructorAsync(id, reason);
-            if (!result) return NotFound("Instructor not found");
+            if (dto == null || string.IsNullOrWhiteSpace(dto.Reason))
+            {
+                return BadRequest("Reason is required.");
+            }
 
-            return Ok("Instructor rejected successfully");
+            var result = await _adminService.RejectInstructorAsync(id, dto.Reason);
+
+            if (!result)
+            {
+                return NotFound("Instructor not found");
+            }
+
+            return Ok(new { message = "Instructor rejected successfully" });
         }
 
         //get all instructor
@@ -60,7 +70,7 @@ namespace LMS.Controllers
             var result = await _adminService.SetUserActiveStatusAsync(id, true);
             if (!result) return NotFound("User not found");
 
-            return Ok("User account activated successfully");
+            return Ok( new { message = "User account activated successfully" });
         }
 
         // Deactivate user
@@ -70,7 +80,7 @@ namespace LMS.Controllers
             var result = await _adminService.SetUserActiveStatusAsync(id, false);
             if (!result) return NotFound("User not found");
 
-            return Ok("User account deactivated successfully");
+            return Ok(new { message = "User account deactivated successfully" });
         }
 
         

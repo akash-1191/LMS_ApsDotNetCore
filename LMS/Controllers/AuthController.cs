@@ -30,13 +30,7 @@ namespace LMS.Controllers
 
         //update profile 
 
-        //[HttpPut("update-profile/{userId}")]
-        //public async Task<IActionResult> UpdateProfile(int userId, [FromForm] UpdateProfileDto dto)
-        //{
-        //    await _userService.UpdateProfileAsync(userId, dto);
-        //    return Ok("Profile updated successfully!");
-        //}
-        //update profile 
+       
         [HttpPut("update-profile/{userId}")]
         public async Task<IActionResult> UpdateProfile(int userId, [FromForm] UpdateProfileDto dto)
         {

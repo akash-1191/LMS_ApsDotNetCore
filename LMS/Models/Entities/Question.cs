@@ -11,7 +11,7 @@ namespace LMS.Models.Entities
         public string Text { get; set; }
 
         [Required]
-        public string Options { get; set; } // JSON string for options
+        public string Options { get; set; }
 
         [Required]
         public string CorrectAnswer { get; set; }
